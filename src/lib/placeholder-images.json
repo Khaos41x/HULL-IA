@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "school",
+      "description": "A student studying under pressure for exams.",
+      "imageUrl": "https://images.unsplash.com/photo-1513258496099-48168024aec0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzdHVkZW50JTIwc3R1ZHlpbmd8ZW58MHx8fHwxNzYyOTgxNzg0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student studying"
+    },
+    {
+      "id": "startup",
+      "description": "A team working on a project in a startup environment.",
+      "imageUrl": "https://images.unsplash.com/photo-1675434301763-594b4d0c5819?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxzdGFydHVwJTIwdGVhbXxlbnwwfHx8fDE3NjI5NTYxMjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "startup team"
+    },
+    {
+      "id": "personal-life",
+      "description": "A person organizing their personal life and tasks.",
+      "imageUrl": "https://images.unsplash.com/photo-1758366278318-d0f457e3bb4f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXJzb25hbCUyMG9yZ2FuaXphdGlvbnxlbnwwfHx8fDE3NjI5ODgyNjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "personal organization"
+    },
+    {
+      "id": "creativity",
+      "description": "Unlocking creative potential with AI assistance.",
+      "imageUrl": "https://images.unsplash.com/photo-1598963374368-f47f4603b7d4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjcmVhdGl2ZSUyMHRoaW5raW5nfGVufDB8fHx8MTc2Mjk4ODI2OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "creative thinking"
+    },
+    {
+      "id": "focus",
+      "description": "Achieving deep focus and eliminating distractions.",
+      "imageUrl": "https://images.unsplash.com/photo-1757258250619-90361b8613dc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxkZWVwJTIwZm9jdXN8ZW58MHx8fHwxNzYyOTg4MjY4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "deep focus"
+    },
+    {
+      "id": "collaboration",
+      "description": "Seamless collaboration on shared projects with AI.",
+      "imageUrl": "https://images.unsplash.com/photo-1531545514256-b1400bc00f31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx0ZWFtJTIwY29sbGFib3JhdGlvbnxlbnwwfHx8fDE3NjI5ODE5NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "team collaboration"
+    }
+  ]
 }
