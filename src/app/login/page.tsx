@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import {
   Tabs,
@@ -16,6 +18,10 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import HullLogo from '@/components/logo';
+import { useAuth } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 
 const GoogleIconSvg = () => (
   <svg
@@ -46,6 +52,27 @@ const GoogleIconSvg = () => (
 );
 
 export default function LoginPage() {
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleGoogleSignIn = async () => {
+    if (auth) {
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(auth, provider);
+        router.push('/chat');
+      } catch (error) {
+        console.error('Error signing in with Google', error);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (auth?.currentUser) {
+      router.push('/chat');
+    }
+  }, [auth, router]);
+
   return (
     <div className="relative flex items-center justify-center min-h-screen w-full">
       <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-primary/10 via-background to-background tech-lines" />
@@ -74,14 +101,15 @@ export default function LoginPage() {
                   type="email"
                   placeholder="email@gmail.com"
                   required
+                  disabled
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password-login">Senha</Label>
-                <Input id="password-login" type="password" required />
+                <Input id="password-login" type="password" required disabled />
               </div>
-              <Button type="submit" className="w-full" asChild>
-                <Link href="/chat">Entrar</Link>
+              <Button type="submit" className="w-full" disabled>
+                Entrar
               </Button>
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
@@ -93,10 +121,12 @@ export default function LoginPage() {
                   </span>
                 </div>
               </div>
-              <Button variant="outline" className="w-full" asChild>
-                <Link href="/chat">
-                  <GoogleIconSvg /> Google
-                </Link>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={handleGoogleSignIn}
+              >
+                <GoogleIconSvg /> Google
               </Button>
             </CardContent>
           </Card>
@@ -105,7 +135,9 @@ export default function LoginPage() {
           <Card>
             <CardHeader>
               <CardTitle>Cadastro</CardTitle>
-              <CardDescription>Crie sua conta para começar a usar.</CardDescription>
+              <CardDescription>
+                Crie sua conta para começar a usar.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -115,14 +147,15 @@ export default function LoginPage() {
                   type="email"
                   placeholder="email@gmail.com"
                   required
+                  disabled
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password-signup">Senha</Label>
-                <Input id="password-signup" type="password" required />
+                <Input id="password-signup" type="password" required disabled />
               </div>
-              <Button type="submit" className="w-full" asChild>
-                <Link href="/chat">Criar conta</Link>
+              <Button type="submit" className="w-full" disabled>
+                Criar conta
               </Button>
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
@@ -134,10 +167,12 @@ export default function LoginPage() {
                   </span>
                 </div>
               </div>
-              <Button variant="outline" className="w-full" asChild>
-                <Link href="/chat">
-                  <GoogleIconSvg /> Google
-                </Link>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={handleGoogleSignIn}
+              >
+                <GoogleIconSvg /> Google
               </Button>
             </CardContent>
           </Card>

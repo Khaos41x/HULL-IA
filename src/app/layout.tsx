@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
+import { FirebaseProvider } from '@/firebase/provider';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
 export const metadata: Metadata = {
   title: 'Hull AI Productivity Hub',
@@ -26,7 +28,12 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="font-body antialiased">{children}<Toaster /></body>
+      <body className="font-body antialiased">
+        <FirebaseProvider>
+          <TooltipProvider>{children}</TooltipProvider>
+          <Toaster />
+        </FirebaseProvider>
+      </body>
     </html>
   );
 }

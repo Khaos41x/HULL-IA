@@ -1,7 +1,8 @@
-"use client";
+'use client';
 
 import * as React from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Sidebar,
   SidebarHeader,
@@ -11,35 +12,66 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   useSidebar,
+  SidebarMenuSkeleton,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Plus, MessageSquare } from 'lucide-react';
+import { Plus, MessageSquare, Trash2, LogOut } from 'lucide-react';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { Separator } from '@/components/ui/separator';
-
-const chats = [
-  { id: '1', name: 'Plano de estudos para FÍSICA' },
-  { id: '2', name: 'Brainstorming para startup' },
-  { id: '3', name: 'Ideias de viagem de férias' },
-  { id: '4', name: 'Revisão de código - App Next.js' },
-  { id: '5', name: 'Receitas para a semana' },
-];
+import { useAuth, useUser } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { useChat } from '@/hooks/use-chat';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 export default function ChatSidebar() {
   const { open } = useSidebar();
-  // Placeholder user data
-  const user = { email: 'user@gmail.com', name: 'Usuário Teste' };
-  const userInitials = user.name
-    ? user.name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-    : 'U';
+  const auth = useAuth();
+  const user = useUser();
+  const router = useRouter();
+  const { chats, createChat, deleteChat, currentChatId, isLoading: isChatLoading } = useChat();
+
+  const handleLogout = async () => {
+    if (auth) {
+      await signOut(auth);
+      router.push('/login');
+    }
+  };
+
+  const handleCreateChat = async () => {
+    const newChatId = await createChat();
+    router.push(`/chat/${newChatId}`);
+  };
+  
+  const handleDeleteChat = async (chatId: string) => {
+    await deleteChat(chatId);
+    if (chatId === currentChatId) {
+      router.push('/chat');
+    }
+  };
+
+
+  const userInitials =
+    user?.displayName
+      ?.split(' ')
+      .map((n) => n[0])
+      .join('') ||
+    user?.email?.charAt(0).toUpperCase() ||
+    'U';
 
   return (
     <Sidebar
@@ -53,11 +85,9 @@ export default function ChatSidebar() {
           <Button
             variant="default"
             className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
-            asChild
+            onClick={handleCreateChat}
           >
-            <Link href="/chat">
-              <Plus className="mr-2" /> Criar novo chat
-            </Link>
+            <Plus className="mr-2" /> Criar novo chat
           </Button>
         ) : (
           <Tooltip>
@@ -66,11 +96,9 @@ export default function ChatSidebar() {
                 variant="default"
                 size="icon"
                 className="bg-accent text-accent-foreground hover:bg-accent/90 mx-auto"
-                asChild
+                onClick={handleCreateChat}
               >
-                <Link href="/chat">
-                  <Plus />
-                </Link>
+                <Plus />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right">Criar novo chat</TooltipContent>
@@ -80,49 +108,101 @@ export default function ChatSidebar() {
 
       <SidebarContent className="p-2">
         <div className="flex flex-col gap-2">
-          {open && (
+          {open && chats.length > 0 && (
             <p className="text-sm font-semibold text-muted-foreground px-2 mt-2">
               Chats recentes
             </p>
           )}
-          <SidebarMenu>
-            {chats.map((chat) => (
-              <SidebarMenuItem key={chat.id}>
-                <SidebarMenuButton
-                  asChild
-                  tooltip={chat.name}
-                  isActive={false} // This would be dynamic based on current chat
-                >
-                  <Link href={`/chat/${chat.id}`}>
-                    <MessageSquare />
-                    <span>{chat.name}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
+          {isChatLoading ? (
+             <div className="space-y-2 px-2">
+               <SidebarMenuSkeleton showIcon />
+               <SidebarMenuSkeleton showIcon />
+               <SidebarMenuSkeleton showIcon />
+             </div>
+          ) : (
+            <SidebarMenu>
+              {chats.map((chat) => (
+                <SidebarMenuItem key={chat.id}>
+                  <SidebarMenuButton
+                    asChild
+                    tooltip={chat.title || 'Novo Chat'}
+                    isActive={chat.id === currentChatId}
+                    className="relative"
+                  >
+                    <Link href={`/chat/${chat.id}`}>
+                      <MessageSquare />
+                      <span>{chat.title || 'Novo Chat'}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                  <AlertDialog>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 opacity-0 group-hover/menu-item:opacity-100"
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                      </TooltipTrigger>
+                      <TooltipContent side="right">Excluir chat</TooltipContent>
+                    </Tooltip>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>
+                          Deseja excluir esta conversa?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Esta ação não pode ser desfeita. Isso excluirá permanentemente o chat e todas as suas mensagens.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleDeleteChat(chat.id)}>
+                          Excluir
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          )}
         </div>
       </SidebarContent>
 
       <SidebarFooter className="p-2">
         <Separator className="my-2" />
-        <div className="flex items-center gap-3 p-2">
-          <Avatar className="size-8">
-            <AvatarImage
-              src={`https://api.dicebear.com/8.x/initials/svg?seed=${user.name}`}
-              alt={user.name}
-            />
-            <AvatarFallback>{userInitials}</AvatarFallback>
-          </Avatar>
-          {open && (
-            <div className="flex flex-col overflow-hidden">
-              <span className="font-medium truncate text-sm">{user.name}</span>
-              <span className="text-xs text-muted-foreground truncate">
-                {user.email}
-              </span>
+        {user && (
+          <div className="flex items-center justify-between p-2">
+            <div className="flex items-center gap-3">
+              <Avatar className="size-8">
+                <AvatarImage src={user.photoURL || undefined} alt={user.displayName || ''} />
+                <AvatarFallback>{userInitials}</AvatarFallback>
+              </Avatar>
+              {open && (
+                <div className="flex flex-col overflow-hidden">
+                  <span className="font-medium truncate text-sm">
+                    {user.displayName}
+                  </span>
+                  <span className="text-xs text-muted-foreground truncate">
+                    {user.email}
+                  </span>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" onClick={handleLogout}>
+                  <LogOut />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="right">Sair</TooltipContent>
+            </Tooltip>
+          </div>
+        )}
       </SidebarFooter>
     </Sidebar>
   );

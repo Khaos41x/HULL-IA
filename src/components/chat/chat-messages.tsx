@@ -1,22 +1,28 @@
 'use client';
 
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useChat } from '@/hooks/use-chat';
+import { useUser } from '@/firebase';
+import { useEffect, useRef } from 'react';
 
 export default function ChatMessages() {
-  const messages = [
-    {
-      role: 'user',
-      content:
-        'Preciso de ajuda para montar um plano de estudos para física quântica. Tenho 2 meses até a prova.',
-    },
-    {
-      role: 'ai',
-      content:
-        'Claro! Vamos estruturar um plano de estudos de 8 semanas para física quântica. \n\n**Semanas 1-2: Fundamentos**\n- Mecânica Clássica e Ondas\n- Matemática Essencial (Cálculo, Álgebra Linear)\n\n**Semanas 3-4: Introdução à Quântica**\n- Postulados da Mecânica Quântica\n- Equação de Schrödinger\n\n... (plano continua)',
-    },
-    { role: 'user', content: 'Ótimo, parece um bom começo.' },
-    { role: 'ai', typing: true },
-  ];
+  const { messages, isLoading, currentChatId } = useChat();
+  const user = useUser();
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+  const userInitials =
+    user?.displayName
+      ?.split(' ')
+      .map((n) => n[0])
+      .join('') ||
+    user?.email?.charAt(0).toUpperCase() ||
+    'U';
+  
+  useEffect(() => {
+    if (scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
+    }
+  }, [messages, isLoading]);
 
   const HullAIAvatar = () => (
     <Avatar className="w-8 h-8 bg-primary text-primary-foreground">
@@ -26,30 +32,32 @@ export default function ChatMessages() {
 
   const UserAvatar = () => (
     <Avatar className="w-8 h-8">
-      <AvatarFallback>U</AvatarFallback>
+      <AvatarImage src={user?.photoURL || undefined} />
+      <AvatarFallback>{userInitials}</AvatarFallback>
     </Avatar>
   );
 
   return (
-    <div className="flex-1 overflow-y-auto p-4">
+    <div ref={scrollAreaRef} className="flex-1 overflow-y-auto p-4">
       <div className="max-w-3xl mx-auto space-y-8">
+        {!currentChatId && !isLoading && messages.length === 0 && (
+          <div className="text-center text-muted-foreground mt-8">
+            <p>Selecione um chat ou crie uma nova conversa para começar.</p>
+          </div>
+        )}
         {messages.map((message, index) => (
           <div key={index}>
             {message.role === 'user' ? (
               <div className="flex items-start gap-3 justify-end">
                 <div className="bg-muted rounded-lg p-3 max-w-[80%]">
-                  <p className="text-sm whitespace-pre-wrap">
+                  <p className="text-sm whitespace-pre-wrap text-foreground">
                     {message.content}
                   </p>
                 </div>
                 <UserAvatar />
               </div>
-            ) : message.typing ? (
-              <div className="flex items-center justify-center text-sm text-muted-foreground animate-pulse">
-                <p>HULL está digitando...</p>
-              </div>
             ) : (
-              <div className="flex items-start gap-3">
+               <div className="flex items-start gap-3">
                 <HullAIAvatar />
                 <div className="max-w-[80%]">
                   <p className="text-sm whitespace-pre-wrap text-foreground/90">
@@ -60,6 +68,11 @@ export default function ChatMessages() {
             )}
           </div>
         ))}
+         {isLoading && (
+            <div className="flex items-center justify-center text-sm text-muted-foreground animate-pulse">
+              <p>HULL está digitando...</p>
+            </div>
+          )}
       </div>
     </div>
   );
