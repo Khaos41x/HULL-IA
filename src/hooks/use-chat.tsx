@@ -18,8 +18,9 @@ import {
   serverTimestamp,
   onSnapshot,
   writeBatch,
+  getDocs,
 } from 'firebase/firestore';
-import { useCollection, useFirestore } from '@/firebase';
+import { useFirestore } from '@/firebase';
 import {
   ContextualAiAssistanceInput,
   contextualAiAssistance,
@@ -65,11 +66,24 @@ export const ChatProvider = ({
   const [currentChatId, setCurrentChatId] = useState<string | null>(
     currentChatIdProp || null
   );
+  const [chats, setChats] = useState<Chat[]>([]);
+  const [isChatLoading, setIsChatLoading] = useState(true);
 
-  const chatsRef = collection(firestore, 'users', userId, 'chats');
-  const { data: chats = [], loading: isChatLoading } = useCollection(
-    query(chatsRef, orderBy('createdAt', 'desc'))
-  ) as { data: Chat[], loading: boolean };
+  
+  useEffect(() => {
+    if (!firestore || !userId) return;
+
+    const chatsRef = collection(firestore, 'users', userId, 'chats');
+    const chatsQuery = query(chatsRef, orderBy('createdAt', 'desc'));
+    
+    const unsubscribe = onSnapshot(chatsQuery, (snapshot) => {
+      const newChats = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Chat));
+      setChats(newChats);
+      setIsChatLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [firestore, userId]);
   
   useEffect(() => {
     setCurrentChatId(currentChatIdProp || null);
@@ -102,20 +116,26 @@ export const ChatProvider = ({
   }, [currentChatId, firestore, userId]);
 
   const createChat = useCallback(async () => {
-    if (!firestore) throw new Error('Firestore not available');
+    if (!firestore || !userId) throw new Error('Firestore not available');
+    const chatsRef = collection(firestore, 'users', userId, 'chats');
     const newChatRef = await addDoc(chatsRef, {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
       userId: userId,
     });
     return newChatRef.id;
-  }, [firestore, userId, chatsRef]);
+  }, [firestore, userId]);
 
   const deleteChat = useCallback(
     async (chatId: string) => {
-      if (!firestore) throw new Error('Firestore not available');
+      if (!firestore || !userId) throw new Error('Firestore not available');
       const chatDocRef = doc(firestore, 'users', userId, 'chats', chatId);
-      await deleteDoc(chatDocRef);
+      const messagesRef = collection(chatDocRef, 'messages');
+      const messagesSnap = await getDocs(messagesRef);
+      const batch = writeBatch(firestore);
+      messagesSnap.forEach(doc => batch.delete(doc.ref));
+      batch.delete(chatDocRef);
+      await batch.commit();
     },
     [firestore, userId]
   );
@@ -146,7 +166,7 @@ export const ChatProvider = ({
         'messages'
       );
       
-      const userMessageRef = await addDoc(messagesRef, {
+      await addDoc(messagesRef, {
           ...userMessage,
           timestamp: serverTimestamp(),
       });
@@ -179,11 +199,11 @@ export const ChatProvider = ({
         
         const chatDocRef = doc(firestore, 'users', userId, 'chats', finalChatId);
         
-        const chatData: Partial<Chat> = { updatedAt: serverTimestamp() };
+        const chatData: { [key: string]: any } = { updatedAt: serverTimestamp() };
         if (messages.length === 0) {
             chatData.title = content.substring(0, 30) + (content.length > 30 ? '...' : '');
         }
-
+        
         batch.update(chatDocRef, chatData);
 
         await batch.commit();
