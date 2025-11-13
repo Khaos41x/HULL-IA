@@ -9,7 +9,7 @@ export default function ChatLayout() {
   return (
     <SidebarProvider>
       <ChatSidebar />
-      <SidebarInset className="flex flex-col h-screen overflow-hidden">
+      <SidebarInset className="flex flex-col h-screen overflow-hidden bg-card">
         <ChatHeader />
         <ChatArea />
       </SidebarInset>

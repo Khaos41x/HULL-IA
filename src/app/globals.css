@@ -39,7 +39,7 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
-    --background: 215 17% 16%; /* Dark Charcoal */
+    --background: 215 17% 10%; /* Darker Charcoal */
     --foreground: 0 0% 98%;
     --card: 215 17% 20%; /* Slightly lighter than background */
     --card-foreground: 0 0% 98%;
@@ -89,4 +89,25 @@
   background-color: transparent;
   background-position: 0 0;
   opacity: 0.05;
+}
+
+.tech-lines {
+  background:
+    linear-gradient(to right, transparent, hsl(var(--primary)/0.1), transparent),
+    repeating-linear-gradient(
+      0deg,
+      hsl(var(--primary) / 0.02) 0px,
+      hsl(var(--primary) / 0.02) 1px,
+      transparent 1px,
+      transparent 21px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      hsl(var(--primary) / 0.02) 0px,
+      hsl(var(--primary) / 0.02) 1px,
+      transparent 1px,
+      transparent 21px
+    ),
+    linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--primary)/0.1) 70%, hsl(var(--background)) 100%);
+  mask-image: radial-gradient(ellipse 80% 50% at 50% 0%, #000 70%, transparent 110%);
 }

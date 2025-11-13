@@ -85,7 +85,7 @@ export default function Home() {
 
       <main className="flex-1">
         <section className="relative flex items-center justify-center w-full min-h-screen pt-20 text-center bg-background">
-          <div className="absolute inset-0 bg-grid-white/[0.05] -z-10"></div>
+          <div className="absolute inset-0 tech-lines -z-10"></div>
           <div className="container z-10 px-4 md:px-6">
             <div className="flex flex-col items-center space-y-6">
               <h2 className="text-2xl font-medium tracking-tight text-foreground/80 md:text-3xl">

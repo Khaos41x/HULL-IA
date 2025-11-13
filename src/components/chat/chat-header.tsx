@@ -8,7 +8,7 @@ import HullLogo from '@/components/logo';
 export default function ChatHeader() {
   const { toggleSidebar } = useSidebar();
   return (
-    <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b bg-background/80 backdrop-blur-sm shrink-0">
+    <header className="sticky top-0 z-10 flex items-center h-16 px-4 border-b bg-card/80 backdrop-blur-sm shrink-0">
       <Button
         variant="ghost"
         size="icon"

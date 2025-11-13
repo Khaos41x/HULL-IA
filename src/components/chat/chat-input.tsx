@@ -16,7 +16,7 @@ export default function ChatInput() {
   };
 
   return (
-    <div className="p-4 bg-background border-t">
+    <div className="p-4 bg-card border-t">
       <div className="max-w-3xl mx-auto">
         <form className="relative flex items-center">
           <Tooltip>

@@ -1,5 +1,9 @@
 import ChatLayout from '@/components/chat/chat-layout';
 
 export default function ChatPage() {
-  return <ChatLayout />;
+  return (
+    <div className="bg-background">
+      <ChatLayout />
+    </div>
+  );
 }

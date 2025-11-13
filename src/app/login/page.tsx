@@ -48,7 +48,7 @@ const GoogleIconSvg = () => (
 export default function LoginPage() {
   return (
     <div className="relative flex items-center justify-center min-h-screen w-full">
-      <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-primary/30 via-background to-background" />
+      <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-primary/10 via-background to-background tech-lines" />
       <div className="absolute top-4 left-4">
         <Link href="/">
           <HullLogo />
