@@ -18,10 +18,17 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import HullLogo from '@/components/logo';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { useEffect, useState } from 'react';
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+} from 'firebase/auth';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 const GoogleIconSvg = () => (
   <svg
@@ -53,19 +60,90 @@ const GoogleIconSvg = () => (
 
 export default function LoginPage() {
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
+  const { toast } = useToast();
+
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [signupEmail, setSignupEmail] = useState('');
+  const [signupPassword, setSignupPassword] = useState('');
+
+  const createUserProfile = async (user, provider) => {
+    if (!firestore || !user) return;
+    const userRef = doc(firestore, 'users', user.uid);
+    await setDoc(
+      userRef,
+      {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+        photoURL: user.photoURL,
+        createdAt: serverTimestamp(),
+        lastLogin: serverTimestamp(),
+        authProvider: provider,
+      },
+      { merge: true }
+    );
+  };
 
   const handleGoogleSignIn = async () => {
-    if (auth) {
-      const provider = new GoogleAuthProvider();
-      try {
-        await signInWithPopup(auth, provider);
-        router.push('/chat');
-      } catch (error) {
-        console.error('Error signing in with Google', error);
-      }
+    if (!auth) return;
+    const provider = new GoogleAuthProvider();
+    try {
+      const result = await signInWithPopup(auth, provider);
+      await createUserProfile(result.user, 'google');
+      router.push('/chat');
+    } catch (error) {
+      console.error('Error signing in with Google', error);
+      toast({
+        variant: 'destructive',
+        title: 'Erro de Login',
+        description: 'Não foi possível fazer login com o Google.',
+      });
     }
   };
+  
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth) return;
+    try {
+      const result = await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
+       await createUserProfile(result.user, 'email');
+      router.push('/chat');
+    } catch (error) {
+      console.error('Error signing in with email', error);
+      toast({
+        variant: 'destructive',
+        title: 'Erro de Login',
+        description: 'Email ou senha inválidos. Por favor, tente novamente.',
+      });
+    }
+  };
+  
+  const handleEmailSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth) return;
+    try {
+      const result = await createUserWithEmailAndPassword(auth, signupEmail, signupPassword);
+      await createUserProfile(result.user, 'email');
+      router.push('/chat');
+    } catch (error) {
+      console.error('Error signing up with email', error);
+      let description = 'Ocorreu um erro ao criar a conta.';
+      if (error.code === 'auth/email-already-in-use') {
+        description = 'Este email já está em uso.';
+      } else if (error.code === 'auth/weak-password') {
+        description = 'A senha deve ter pelo menos 6 caracteres.';
+      }
+      toast({
+        variant: 'destructive',
+        title: 'Erro no Cadastro',
+        description,
+      });
+    }
+  };
+
 
   useEffect(() => {
     if (auth?.currentUser) {
@@ -93,24 +171,33 @@ export default function LoginPage() {
               <CardTitle>Login</CardTitle>
               <CardDescription>Acesse sua conta para continuar.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email-login">Email</Label>
-                <Input
-                  id="email-login"
-                  type="email"
-                  placeholder="email@gmail.com"
-                  required
-                  disabled
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password-login">Senha</Label>
-                <Input id="password-login" type="password" required disabled />
-              </div>
-              <Button type="submit" className="w-full" disabled>
-                Entrar
-              </Button>
+            <CardContent>
+              <form onSubmit={handleEmailLogin} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email-login">Email</Label>
+                  <Input
+                    id="email-login"
+                    type="email"
+                    placeholder="email@gmail.com"
+                    required
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password-login">Senha</Label>
+                  <Input 
+                    id="password-login" 
+                    type="password" 
+                    required 
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                  />
+                </div>
+                <Button type="submit" className="w-full">
+                  Entrar
+                </Button>
+              </form>
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t" />
@@ -139,24 +226,33 @@ export default function LoginPage() {
                 Crie sua conta para começar a usar.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email-signup">Email</Label>
-                <Input
-                  id="email-signup"
-                  type="email"
-                  placeholder="email@gmail.com"
-                  required
-                  disabled
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password-signup">Senha</Label>
-                <Input id="password-signup" type="password" required disabled />
-              </div>
-              <Button type="submit" className="w-full" disabled>
-                Criar conta
-              </Button>
+            <CardContent>
+               <form onSubmit={handleEmailSignup} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email-signup">Email</Label>
+                  <Input
+                    id="email-signup"
+                    type="email"
+                    placeholder="email@gmail.com"
+                    required
+                    value={signupEmail}
+                    onChange={(e) => setSignupEmail(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password-signup">Senha</Label>
+                  <Input 
+                    id="password-signup" 
+                    type="password" 
+                    required
+                    value={signupPassword}
+                    onChange={(e) => setSignupPassword(e.target.value)}
+                  />
+                </div>
+                <Button type="submit" className="w-full">
+                  Criar conta
+                </Button>
+              </form>
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t" />
